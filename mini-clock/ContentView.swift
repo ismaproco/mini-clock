@@ -25,7 +25,7 @@ struct ContentView: View {
         }()
 
         private var backgroundColor: Color {
-            Color(NSColor.windowBackgroundColor)
+            Color(NSColor.clear)
         }
 
         var body: some View {
