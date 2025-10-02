@@ -21,7 +21,7 @@ struct mini_clockApp: App {
                     let style: NSWindow.StyleMask = [.borderless]
 
                     window = NSWindow(
-                        contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
+                        contentRect: NSRect(x: 0, y: 0, width: 100, height: 20),
                         styleMask: style,
                         backing: .buffered,
                         defer: false

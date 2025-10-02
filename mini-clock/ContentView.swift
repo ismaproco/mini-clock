@@ -10,17 +10,11 @@ import AppKit
 
 struct ContentView: View {
     // Formatters for hour and minute separately (locale-aware)
-        private static let hourFormatter: DateFormatter = {
+    // Force 24-hour format with leading zeros
+        private static let timeFormatter: DateFormatter = {
             let f = DateFormatter()
-            // "j" picks 12/24-hour style according to user locale; "j" + "H" isn't used directly,
-            // so use template "j" to get hour only.
-            f.setLocalizedDateFormatFromTemplate("j")
-            return f
-        }()
-
-        private static let minuteFormatter: DateFormatter = {
-            let f = DateFormatter()
-            f.setLocalizedDateFormatFromTemplate("mm")
+            f.dateFormat = "HH:mm"     // explicit 24-hour format
+            f.locale = Locale(identifier: "en_US_POSIX") // stable behavior
             return f
         }()
 
@@ -29,31 +23,26 @@ struct ContentView: View {
         }
 
         var body: some View {
-            // Update every second. Change 'by: 60' if you want once-per-minute updates.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                GeometryReader { geo in
-                    HStack(spacing: 2) {
-                        Spacer()
-                        Text(Self.hourFormatter.string(from: context.date))
-                            .font(.system(size: min(geo.size.width, geo.size.height) * 0.04,
-                                          weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundColor(.primary)
-                        Text(":")
-                        Text(Self.minuteFormatter.string(from: context.date))
-                            .font(.system(size: min(geo.size.width, geo.size.height) * 0.04,
-                                          weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundColor(.primary)
-                        Spacer()
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        GeometryReader { geo in
+                            Text(Self.timeFormatter.string(from: ctx.date))
+                                .font(.system(
+                                    size: min(geo.size.width, geo.size.height) ,
+                                    weight: .bold,
+                                    design: .rounded))
+                                .monospacedDigit() // keeps digits aligned
+                                .foregroundColor(.white) // choose color that contrasts with backgrounds
+                                .shadow(color: Color.black.opacity(0.75), radius: 6, x: 0, y: 2)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .contentShape(Rectangle())
+                        }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(backgroundColor)
-                }
-            }
+            .background(Color.clear)
+                    .frame(minWidth: 160, minHeight: 10)
         }
 }
 
 #Preview {
-    ContentView()
+    ContentView().frame(width: 100, height: 30)
 }
+
